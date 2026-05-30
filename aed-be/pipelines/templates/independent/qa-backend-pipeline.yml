@@ -1,0 +1,50 @@
+trigger: none
+
+parameters:
+  - name: serviceConnection
+    type: string
+    default: dev-az-connection
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  - group: spn-credentials
+  - template: templates/variables/vg-common.yml
+  - template: templates/variables/qa.yml
+
+stages:
+  # Resolve the image tag from dev-latest
+  - template: templates/stages/resolve-image-tag.yml
+    parameters:
+      imageRepository: $(imageRepository)
+      acrName: $(acrName)
+      acrLoginServer: $(acrLoginServer)
+      sourceTag: $(sourceEnvironmentTag)
+      serviceConnection: ${{ parameters.serviceConnection }}
+
+  # Add qa-latest tag to the image
+  - template: templates/stages/promote-image.yml
+    parameters:
+      imageRepository: $(imageRepository)
+      acrName: $(acrName)
+      acrLoginServer: $(acrLoginServer)
+      environmentTag: $(environmentTag)
+      dependsOn: ResolveTag
+      resolveStageName: ResolveTag
+      serviceConnection: ${{ parameters.serviceConnection }}
+
+  # Deploy to QA Web App
+  - template: templates/stages/deploy-webapp.yml
+    parameters:
+      imageRepository: $(imageRepository)
+      acrLoginServer: $(acrLoginServer)
+      webAppName: $(webAppName)
+      resourceGroupName: $(resourceGroupName)
+      dependsOn:
+        - ResolveTag
+        - PromoteImage
+      resolveStageName: ResolveTag
+      environmentName: qa
+      serviceConnection: ${{ parameters.serviceConnection }}
+      useResolvedTag: true

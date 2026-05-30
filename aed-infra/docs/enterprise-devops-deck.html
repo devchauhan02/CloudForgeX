@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enterprise DevOps CI/CD Pipeline Automation using Azure DevOps & AKS</title>
+  <style>
+    :root {
+      --bg: #071019;
+      --panel: rgba(12, 27, 39, 0.88);
+      --panel-soft: rgba(21, 41, 58, 0.82);
+      --panel-strong: rgba(17, 34, 49, 0.96);
+      --line: rgba(149, 197, 255, 0.14);
+      --text: #eef4fb;
+      --muted: #a8bdcf;
+      --accent: #4cc7ff;
+      --accent-2: #7af0d1;
+      --accent-3: #ffbf69;
+      --accent-4: #ff7d7d;
+      --shadow: 0 22px 60px rgba(0, 0, 0, 0.34);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(circle at top left, rgba(76, 199, 255, 0.16), transparent 26%),
+        radial-gradient(circle at 85% 18%, rgba(122, 240, 209, 0.12), transparent 24%),
+        radial-gradient(circle at bottom right, rgba(255, 191, 105, 0.12), transparent 22%),
+        linear-gradient(180deg, #061019 0%, #0a1420 100%);
+      color: var(--text);
+      font-family: "Aptos", "Segoe UI", Arial, sans-serif;
+    }
+
+    body {
+      padding: 18px 0 54px;
+    }
+
+    .slide {
+      position: relative;
+      width: 13.333in;
+      height: 7.5in;
+      margin: 0 auto 18px;
+      padding: 0.62in 0.68in 0.58in;
+      overflow: hidden;
+      background:
+        linear-gradient(155deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01)),
+        linear-gradient(180deg, #0a1621 0%, #09121b 100%);
+      border-radius: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: var(--shadow);
+      page-break-after: always;
+      isolation: isolate;
+    }
+
+    .slide:last-child {
+      page-break-after: auto;
+    }
+
+    .slide::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(115deg, rgba(76, 199, 255, 0.08), transparent 36%),
+        linear-gradient(285deg, rgba(122, 240, 209, 0.06), transparent 28%),
+        radial-gradient(circle at bottom left, rgba(255, 191, 105, 0.08), transparent 30%);
+      pointer-events: none;
+    }
+
+    .slide::after {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      pointer-events: none;
+    }
+
+    .eyebrow,
+    h1,
+    h2,
+    h3,
+    p,
+    ul,
+    ol,
+    table,
+    .grid,
+    .hero,
+    .footer,
+    .kpi-row,
+    .timeline {
+      position: relative;
+      z-index: 1;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--accent);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      font-weight: 800;
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      max-width: 8.4in;
+      font-size: 38px;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 28px;
+      line-height: 1.12;
+      letter-spacing: -0.01em;
+    }
+
+    h3 {
+      margin: 0 0 10px;
+      color: var(--accent-3);
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.48;
+    }
+
+    ul,
+    ol {
+      margin: 0;
+      padding-left: 20px;
+      color: var(--text);
+      font-size: 17px;
+      line-height: 1.4;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 24px;
+      align-items: stretch;
+      margin-top: 22px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px 18px;
+      backdrop-filter: blur(10px);
+    }
+
+    .card.soft {
+      background: var(--panel-soft);
+    }
+
+    .card.strong {
+      background: var(--panel-strong);
+    }
+
+    .hero-title {
+      font-size: 18px;
+      color: var(--text);
+      margin-bottom: 12px;
+      max-width: 8.8in;
+    }
+
+    .brand-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 0 0 14px;
+    }
+
+    .brand-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .subtitle {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(76, 199, 255, 0.08);
+      border: 1px solid rgba(76, 199, 255, 0.18);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .tech-row,
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .tech-badge,
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .tech-icon {
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      font-size: 11px;
+      font-weight: 800;
+      background: linear-gradient(135deg, rgba(76, 199, 255, 0.3), rgba(122, 240, 209, 0.28));
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .kpi {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 12px 13px;
+    }
+
+    .kpi-value {
+      margin-bottom: 6px;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--accent-2);
+    }
+
+    .kpi-label {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .problem-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .issue-card,
+    .result-card,
+    .future-card {
+      min-height: 170px;
+    }
+
+    .icon-tile {
+      width: 42px;
+      height: 42px;
+      margin-bottom: 14px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(76, 199, 255, 0.12);
+      border: 1px solid rgba(76, 199, 255, 0.24);
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .diagram {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: rgba(6, 17, 26, 0.72);
+      padding: 12px;
+      height: 344px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .diagram.large {
+      height: 376px;
+    }
+
+    .diagram .mermaid {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .diagram svg {
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: 100%;
+    }
+
+    .caption {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    th,
+    td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--accent-3);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .stage {
+      position: relative;
+      padding: 14px 12px 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--line);
+      min-height: 124px;
+    }
+
+    .stage::after {
+      content: "";
+      position: absolute;
+      top: 24px;
+      right: -10px;
+      width: 20px;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(76, 199, 255, 0.45), transparent);
+    }
+
+    .timeline .stage:last-child::after {
+      display: none;
+    }
+
+    .stage-name {
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .stage-copy {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .challenge-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .challenge-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px 16px;
+    }
+
+    .challenge-card h4 {
+      margin: 0 0 8px;
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    .challenge-line {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.38;
+      margin-bottom: 5px;
+    }
+
+    .challenge-line strong {
+      color: var(--accent-2);
+      font-weight: 700;
+    }
+
+    .results-grid,
+    .future-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .result-number {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .mini {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .footer {
+      position: absolute;
+      right: 0.7in;
+      bottom: 0.44in;
+      color: rgba(255, 255, 255, 0.42);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .accent {
+      color: var(--accent-2);
+    }
+
+    .warn {
+      color: var(--accent-4);
+    }
+
+    .slide-animate {
+      animation: rise 0.7s ease both;
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @page {
+      size: 13.333in 7.5in;
+      margin: 0;
+    }
+
+    @media print {
+      body {
+        padding: 0;
+        background: transparent;
+      }
+
+      .slide {
+        margin: 0;
+        border-radius: 0;
+        border: 0;
+        box-shadow: none;
+      }
+
+      .slide-animate {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="slide slide-animate">
+    <p class="eyebrow">Cloud Forge X | EPAM Systems</p>
+    <div class="brand-row">
+      <span class="brand-chip">Organization: Cloud Forge X</span>
+      <span class="brand-chip">Project: Azure Enterprise DevOps Project</span>
+      <span class="brand-chip">Company: EPAM Systems</span>
+    </div>
+    <h1>AZURE ENTERPRISE DEVOPS PROJECT</h1>
+    <p class="hero-title">Enterprise DevOps CI/CD Pipeline Automation using Azure DevOps &amp; AKS for the AED customer management platform.</p>
+    <div class="subtitle">CI/CD | Kubernetes | Terraform | Monitoring | Security Automation</div>
+
+    <div class="hero">
+      <div class="card strong">
+        <h3>AED Delivery Scope</h3>
+        <p>The AED project combines the frontend, backend API, and infrastructure repositories into a single Azure delivery model with automated pipelines, container promotion, and production deployment on AKS.</p>
+        <div class="tech-row">
+          <span class="tech-badge"><span class="tech-icon">AZ</span>Azure DevOps</span>
+          <span class="tech-badge"><span class="tech-icon">K8</span>AKS</span>
+          <span class="tech-badge"><span class="tech-icon">DK</span>Docker</span>
+          <span class="tech-badge"><span class="tech-icon">TF</span>Terraform</span>
+          <span class="tech-badge"><span class="tech-icon">KV</span>Key Vault</span>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi">
+            <div class="kpi-value">aed-fe</div>
+            <div class="kpi-label">Frontend web application pipeline and container delivery.</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-value">aed-be</div>
+            <div class="kpi-label">Backend API, Azure SQL access, tests, and runtime validation.</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-value">aed-infra</div>
+            <div class="kpi-label">Terraform, networking, Key Vault, monitoring, and platform controls.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="diagram large">
+        <div class="mermaid">
+flowchart TD
+    DEV["Developer"] --> REPO["Cloud Forge X\nAzure Repos"]
+    REPO --> PIPE["AED Pipelines"]
+    PIPE --> BUILD["Build, Test, Scan"]
+    BUILD --> ACR["acrsharedinc001"]
+    ACR --> RUNTIME["Dev/QA App Service\nProd AKS"]
+    RUNTIME --> MON["Azure Monitor"]
+        </div>
+        <p class="caption">Actual AED operating path: source control, validated pipelines, shared registry, environment-aware runtime, and monitoring.</p>
+      </div>
+    </div>
+    <div class="footer">01 / 12</div>
+  </section>
+
+  <section class="slide slide-animate">
+    <p class="eyebrow">Problem Statement</p>
+    <h2>Manual Release Models Create Operational Drag and Delivery Risk</h2>
+    <div class="problem-grid">
+      <div class="card issue-card">
+        <div class="icon-tile">01</div>
+        <h3>Deployment Delays</h3>
+        <p>Manual coordination between teams increased lead time and slowed delivery of business changes.</p>
+      </div>
+      <div class="card issue-card">
+        <div class="icon-tile">02</div>
+        <h3>Release Downtime</h3>
+        <p>In-place changes created outage windows and raised the risk of failed deployments affecting users.</p>
+      </div>
+      <div class="card issue-card">
+        <div class="icon-tile">03</div>
+        <h3>Environment Drift</h3>
+        <p>Infrastructure and configuration differences between dev, qa, and prod reduced confidence in releases.</p>
+      </div>
+      <div class="card issue-card">
+        <div class="icon-tile">04</div>
+        <h3>Rollback Complexity</h3>
+        <p>Recovering from failed changes required manual intervention, delayed response, and unclear recovery paths.</p>
+      </div>
+    </div>
+    <div class="card" style="margin-top: 18px;">
+      <h3>Business Impact</h3>
+      <p>These issues reduce release frequency, increase operational risk, and make it difficult to scale platform ownership across multiple environments and application teams.</p>
+    </div>
+    <div class="footer">02 / 12</div>
+  </section>
+
+  <section class="slide slide-animate">
+    <p class="eyebrow">Solution Overview</p>
+    <h2>Standardized CI/CD Flow Connects Source, Build, Registry, Runtime, and Observability</h2>
+    <div class="grid-2">
+      <div class="diagram large">
+        <div class="mermaid">
+    flowchart TD
+      DEV["Developer"] --> REPO["aed-fe / aed-be / aed-infra"]
+      REPO --> PIPE["Azure DevOps Pipelines"]
+      PIPE --> PKG["Pytest, Terraform, Docker, Security Scans"]
+      PKG --> REL["acrsharedinc001 + Target Runtime"]
+      REL --> MON["Azure Monitor + Log Analytics"]
+        </div>
+        <p class="caption">Every stage produces an auditable output: source revision, build artifact, container image, release event, and telemetry trail.</p>
+      </div>
+      <div>
+        <div class="card">
+          <h3>AED Operating Model</h3>
+          <ul>
+            <li>Frontend and backend repositories build and validate independently through Azure DevOps.</li>
+            <li>Application images are promoted through the shared ACR before deployment.</li>
+            <li>Dev and QA run on App Service, while production is deployed to AKS with tighter controls.</li>
+          </ul>
+        </div>
+        <div class="card soft" style="margin-top: 16px;">
+          <h3>Why It Fits AED</h3>
+          <ul>
+            <li>Infrastructure and application delivery stay aligned but separately governable.</li>
+            <li>Shared ACR, Key Vault, and Terraform state reduce duplication across environments.</li>
+            <li>Observability and approvals are attached to the release path rather than added later.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer">03 / 12</div>
+  </section>
+
+  <section class="slide slide-animate">
+    <p class="eyebrow">Enterprise Architecture</p>
+    <h2>AED Uses App Service in Dev and QA, Then AKS and Workload Identity in Production</h2>
+    <div class="diagram large">
+      <div class="mermaid">
+flowchart TB
+    subgraph ADO["Cloud Forge X - Azure DevOps"]
+      REPOS["aed-fe | aed-be | aed-infra"]
+      PIPE["CI/CD Pipelines"]
+      GATES["Approvals & Governance"]
+    end
+
+    subgraph SHARED["Shared Azure Services"]
+      ACR["acrsharedinc001"]
+      KV["aed-prod-key-vault"]
+      LA["Log Analytics / App Insights"]
+      STATE["staedptfstateinc001 / tfstate"]
+    end
+
+    subgraph DEV["Dev - North Europe"]
+      DEVFE["Frontend App Service"]
+      DEVBE["Backend App Service"]
+      DEVSQL["Azure SQL via Private Endpoint"]
+    end
+
+    subgraph QA["QA - North Europe"]
+      QAFE["Frontend App Service"]
+      QABE["Backend App Service"]
+      QASQL["Azure SQL via Private Endpoint"]
+    end
+
+    subgraph PROD["Prod - Central India"]
+      ENTRY["Public Entry / Ingress"]
+      PRODAKS["AKS Cluster"]
+      WI["OIDC Workload Identity"]
+      PRODSQL["Azure SQL via Private Endpoint"]
+    end
+
+    REPOS --> PIPE --> ACR
+    PIPE --> GATES --> DEVFE
+    PIPE --> GATES --> DEVBE
+    PIPE --> GATES --> QAFE
+    PIPE --> GATES --> QABE
+    PIPE --> GATES --> PRODAKS
+    ACR --> DEVFE
+    ACR --> DEVBE
+    ACR --> QAFE
+    ACR --> QABE
+    ACR --> PRODAKS
+    KV --> DEVBE
+    KV --> QABE
+    KV --> PRODAKS
+    STATE --> PIPE
+    DEVBE --> DEVSQL
+    QABE --> QASQL
+    ENTRY --> PRODAKS --> PRODSQL
+    WI --> KV
+    DEVFE --> LA
+    QAFE --> LA
+    PRODAKS --> LA
+      </div>
+      <p class="caption">Actual AED architecture: App Service in dev and qa for simpler iteration, AKS in prod for workload identity, private access, and stronger operational control.</p>
+    </div>
+    <div class="footer">04 / 12</div>
+  </section>
+
+  <section class="slide slide-animate">
+    <p class="eyebrow">CI/CD Workflow</p>
+    <h2>AED Uses Separate Application and Infrastructure Pipelines with Security and Approval Controls</h2>
+    <div class="timeline">
+      <div class="stage">
+        <div class="stage-name">Code Commit</div>
+        <div class="stage-copy">Pull request checks, branch protection, policy validation.</div>
+      </div>
+      <div class="stage">
+        <div class="stage-name">Build + Test</div>
+        <div class="stage-copy">Pytest, unit validation, artifact creation, version tagging.</div>
+      </div>
+      <div class="stage">
+        <div class="stage-name">Scan + Package</div>
+        <div class="stage-copy">Checkov, tfsec, Trivy, Docker Scout, image packaging, ACR push.</div>
+      </div>
+      <div class="stage">
+        <div class="stage-name">Deploy + Validate</div>
+        <div class="stage-copy">App Service or AKS deployment, smoke checks, health validation.</div>
+      </div>
+      <div class="stage">
+        <div class="stage-name">Approve + Release</div>
+        <div class="stage-copy">Approval gates, production promotion, release tracking.</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top: 18px;">
+      <div class="diagram">
+        <div class="mermaid">
+    flowchart TD
+      C["Code Commit"] --> Q["Pytest / Terraform Checks / Security Scan"]
+      Q --> P1["Docker Build + Push to acrsharedinc001"]
+      P1 --> D["Deploy to App Service or AKS"]
+      D --> G["Approval Gates"]
+      G --> P2["Production Release"]
+        </div>
+        <p class="caption">AED pipelines combine application testing, infrastructure validation, security scanning, deployment, and release approval.</p>
+      </div>
+      <div class="card soft">
+        <h3>Repo-Aligned Controls</h3>
+        <ul>
+          <li>Policy-driven merges and branch protection.</li>
+          <li>Artifact-based promotion between stages and environments.</li>
+          <li>Mandatory approval gates for production release.</li>
+          <li>Release evidence captured through Azure DevOps pipeline history.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer">05 / 12</div>
+  </section>
+
+  <section class="slide slide-animate">
+    <p class="eyebrow">Infrastructure as Code</p>
+    <h2>Terraform in AED Manages Networking, AKS, SQL, Monitoring, and Shared Platform Integration</h2>
+    <div class="grid-2">
+      <div>
+        <div class="card strong">
+          <h3>IaC Design</h3>
+          <ul>
+            <li>Reusable modules manage networking, AKS, SQL, monitoring, and private connectivity.</li>
+            <li>Remote backend uses shared state storage with separate keys for dev, qa, and prod.</li>
+            <li>Environment-specific variables keep the three environments aligned without duplicating code.</li>
+          </ul>
+        </div>
+        <div class="card" style="margin-top: 16px;">
+          <h3>Why It Matters</h3>
+          <ul>
+            <li>Reduces drift and strengthens reproducibility.</li>
+            <li>Supports repeatable provisioning and controlled rollback.</li>
+            <li>Improves handoff between platform, security, and application teams.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="diagram large">
+        <div class="mermaid">
+flowchart TD
+  CODE["aed-infra Terraform"] --> PLAN["fmt / validate / plan"]
+  PLAN --> REVIEW["Security Scan + Review"]
+  REVIEW --> APPLY["Apply"]
+  APPLY --> STATE["staedptfstateinc001 / tfstate"]
+  APPLY --> MOD["Reusable Modules"]
+  MOD --> ENV["Dev / QA / Prod"]
+        </div>
+    <p class="caption">AED infrastructure delivery uses reusable modules, remote state, and environment-scoped state keys.</p>
+      </div>
+    </div>
+    <div class="footer">06 / 12</div>
+  </section>
+
+  <section class="slide slide-animate">
+    <p class="eyebrow">Kubernetes Strategy</p>
+    <h2>Production Runs on AKS While Dev and QA Stay on App Service for Faster Iteration</h2>
+    <div class="grid-2">
+      <div class="diagram large">
+        <div class="mermaid">
+    flowchart TD
+      DEP["Deployment.yaml"] --> NET["Service + Ingress"]
+      NET --> OPS["Rolling Updates"]
+      OPS --> HEAL["Self Healing"]
+      HEAL --> SCALE["HPA + Autoscaling"]
+        </div>
+        <p class="caption">Release behavior combines declarative manifests with health-driven rollout and recovery.</p>
+      </div>
+      <div>
+        <div class="card">
+          <h3>Prod Runtime Design</h3>
+          <ul>
+            <li>Helm and Kubernetes manifests standardize service exposure and rollout behavior.</li>
+            <li>Ingress provides external access while workloads stay within the cluster boundary.</li>
+            <li>Workload identity and private endpoints secure access to platform services.</li>
+          </ul>
+        </div>
+        <div class="card soft" style="margin-top: 16px;">
+          <h3>Why Only Prod Uses AKS</h3>
+          <ul>
+            <li>Dev and QA remain simpler on App Service for lower operational overhead.</li>
+            <li>Prod gets stronger orchestration, identity control, and scaling behavior on AKS.</li>
+            <li>The split balances delivery speed with production-grade runtime control.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer">07 / 12</div>
+  </section>
+
+  <section class="slide slide-animate">
+    <p class="eyebrow">Security &amp; Governance</p>
+    <h2>Identity, Policy, and Release Governance Are Embedded Into the Delivery Pipeline</h2>
+    <div class="grid-4">
+      <div class="card">
+        <div class="icon-tile">RB</div>
+        <h3>RBAC</h3>
+        <p class="mini">Least-privilege access for platform operations, workloads, and deployment identities.</p>
+      </div>
+      <div class="card">
+        <div class="icon-tile">KV</div>
+        <h3>Key Vault</h3>
+        <p class="mini">`aed-prod-key-vault` stores sensitive configuration outside code and deployment manifests.</p>
+      </div>
+      <div class="card">
+        <div class="icon-tile">MI</div>
+        <h3>Managed Identity</h3>
+        <p class="mini">App Service identities and AKS workload identity reduce secret sprawl and support zero-trust access.</p>
+      </div>
+      <div class="card">
+        <div class="icon-tile">AP</div>
+        <h3>Approval Gates</h3>
+        <p class="mini">Production changes require formal human approval and auditable release progression.</p>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-top: 16px;">
+      <div class="card soft">
+        <h3>Branch Protection</h3>
+        <ul>
+          <li>Pull request validation</li>
+          <li>Required reviewers</li>
+          <li>Policy-aware merge control</li>
+        </ul>
+      </div>
+      <div class="card soft">
+        <h3>Secrets Management</h3>
+        <ul>
+          <li>Central vault storage</li>
+          <li>Identity-based retrieval</li>
+          <li>Reduced secret sprawl</li>
+        </ul>
+      </div>
+      <div class="card soft">
+        <h3>Security Scanning</h3>
+        <ul>
+          <li>Checkov and tfsec for infrastructure</li>
+          <li>Trivy and Docker Scout for images</li>
+          <li>Pipeline-enforced release gates</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer">08 / 12</div>
+  </section>
+
+  <section class="slide slide-animate">
+    <p class="eyebrow">Monitoring &amp; Observability</p>
+    <h2>AED Observability Is Azure-Native and Environment-Aware Across App Service and AKS</h2>
+    <div class="grid-2">
+      <div>
+        <div class="card strong">
+          <h3>Observability Stack</h3>
+          <ul>
+            <li>Azure Monitor is the main observability platform for AED.</li>
+            <li>Application Insights captures request tracing, exceptions, and dependency telemetry.</li>
+            <li>Log Analytics centralizes platform logs and operational investigation data.</li>
+          </ul>
+        </div>
+        <div class="card" style="margin-top: 16px;">
+          <h3>Environment Pattern</h3>
+          <ul>
+            <li>Dev and QA use App Insights with 50% sampling and 30-day retention.</li>
+            <li>Prod adds Log Analytics, 100% sampling, Container Insights, workbook support, and 90-day retention.</li>
+            <li>Alerting covers AKS, SQL, Key Vault, ACR, and application availability.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="diagram large">
+        <div class="mermaid">
+flowchart TD
+    APP["AED Frontend / Backend"] --> AI["Application Insights"]
+    AKS["Prod AKS"] --> MON["Azure Monitor"]
+    SQL["Azure SQL"] --> LA["Log Analytics"]
+    KV["Key Vault"] --> LA
+    MON --> LA
+    AI --> KQL["KQL / Workbook"]
+    LA --> ALERT["Alerts & Notifications"]
+    KQL --> ALERT
+        </div>
+        <p class="caption">AED monitoring uses Application Insights, Azure Monitor, Log Analytics, workbooks, and alerting rather than a mixed tooling stack.</p>
+      </div>
+    </div>
+    <div class="footer">09 / 12</div>
+  </section>
+
+  <section class="slide slide-animate">
+    <p class="eyebrow">Challenges Faced</p>
+    <h2>Platform Issues Were Addressed Through Root Cause Analysis and Standardized Resolution Patterns</h2>
+    <div class="challenge-grid">
+      <div class="challenge-card">
+        <h4>CrashLoopBackOff</h4>
+        <div class="challenge-line"><strong>Problem:</strong> Containers restarted repeatedly after deployment.</div>
+        <div class="challenge-line"><strong>Root Cause:</strong> Misconfigured environment values and failing readiness conditions.</div>
+        <div class="challenge-line"><strong>Resolution:</strong> Fixed manifest configuration, health probes, and startup sequence validation.</div>
+      </div>
+      <div class="challenge-card">
+        <h4>Image Pull Failures</h4>
+        <div class="challenge-line"><strong>Problem:</strong> AKS could not pull images during release.</div>
+        <div class="challenge-line"><strong>Root Cause:</strong> Registry authentication or tag promotion mismatch.</div>
+        <div class="challenge-line"><strong>Resolution:</strong> Corrected ACR permissions, image tagging, and release artifact traceability.</div>
+      </div>
+      <div class="challenge-card">
+        <h4>Secret Rotation</h4>
+        <div class="challenge-line"><strong>Problem:</strong> Credential changes risked breaking application connectivity.</div>
+        <div class="challenge-line"><strong>Root Cause:</strong> Tight coupling between runtime config and rotated secrets.</div>
+        <div class="challenge-line"><strong>Resolution:</strong> Moved to managed identity and centralized secret retrieval patterns.</div>
+      </div>
+      <div class="challenge-card">
+        <h4>VNet Peering CIDR Conflicts</h4>
+        <div class="challenge-line"><strong>Problem:</strong> Planned network connectivity introduced overlapping ranges.</div>
+        <div class="challenge-line"><strong>Root Cause:</strong> Address allocation was not standardized across environments.</div>
+        <div class="challenge-line"><strong>Resolution:</strong> Introduced controlled CIDR planning and environment-specific network definitions.</div>
+      </div>
+      <div class="challenge-card">
+        <h4>Pipeline Timeout Issues</h4>
+        <div class="challenge-line"><strong>Problem:</strong> Long-running stages exceeded job execution windows.</div>
+        <div class="challenge-line"><strong>Root Cause:</strong> Sequential heavyweight tasks and inefficient stage structure.</div>
+        <div class="challenge-line"><strong>Resolution:</strong> Parallelized scans, optimized caching, and separated release-critical checks.</div>
+      </div>
+    </div>
+    <div class="footer">10 / 12</div>
+  </section>
+
+  <section class="slide slide-animate">
+    <p class="eyebrow">Results &amp; Impact</p>
+    <h2>Automation Reduced Delivery Friction and Improved Reliability at Every Stage</h2>
+    <div class="results-grid">
+      <div class="card result-card">
+        <div class="result-number">2h → 10m</div>
+        <p class="mini">Deployment time reduced dramatically through automated build and release orchestration.</p>
+      </div>
+      <div class="card result-card">
+        <div class="result-number">80%</div>
+        <p class="mini">Downtime reduced through safer rollout strategy, validation, and faster rollback readiness.</p>
+      </div>
+      <div class="card result-card">
+        <div class="result-number">Faster</div>
+        <p class="mini">Release cadence improved because teams rely on repeatable automation instead of manual steps.</p>
+      </div>
+      <div class="card result-card">
+        <div class="result-number">Scale</div>
+        <p class="mini">AKS autoscaling and containerized deployment patterns improve platform elasticity.</p>
+      </div>
+      <div class="card result-card">
+        <div class="result-number">Reliability</div>
+        <p class="mini">Monitoring, approvals, security checks, and IaC improve confidence in production changes.</p>
+      </div>
+    </div>
+    <div class="card" style="margin-top: 18px;">
+      <h3>Executive Outcome</h3>
+      <p>The operating model shifts deployment from a manual release exercise into an auditable, repeatable, secure, and scalable engineering capability.</p>
+    </div>
+    <div class="footer">11 / 12</div>
+  </section>
+
+  <section class="slide slide-animate">
+    <p class="eyebrow">Future Enhancements</p>
+    <h2>Next-Stage Platform Evolution Focuses on Progressive Delivery, Cost Optimization, and Fleet Operations</h2>
+    <div class="future-grid">
+      <div class="card future-card">
+        <div class="icon-tile">GO</div>
+        <h3>GitOps</h3>
+        <p class="mini">Adopt repository-driven cluster state and change reconciliation for stronger operational consistency.</p>
+      </div>
+      <div class="card future-card">
+        <div class="icon-tile">AR</div>
+        <h3>ArgoCD</h3>
+        <p class="mini">Use deployment controllers to improve release traceability and environment synchronization.</p>
+      </div>
+      <div class="card future-card">
+        <div class="icon-tile">BG</div>
+        <h3>Blue-Green</h3>
+        <p class="mini">Reduce release risk further with progressive exposure and safer production cutover models.</p>
+      </div>
+      <div class="card future-card">
+        <div class="icon-tile">SM</div>
+        <h3>Service Mesh</h3>
+        <p class="mini">Introduce advanced traffic control, service identity, and east-west observability.</p>
+      </div>
+      <div class="card future-card">
+        <div class="icon-tile">FO</div>
+        <h3>FinOps</h3>
+        <p class="mini">Tie workload efficiency, autoscaling, and platform cost visibility to business demand patterns.</p>
+      </div>
+    </div>
+    <div class="card" style="margin-top: 18px;">
+      <h3>Roadmap Extension</h3>
+      <p>Multi-cluster operating models, policy-as-code, and advanced deployment strategies extend the platform from CI/CD automation into a broader enterprise cloud delivery framework.</p>
+    </div>
+    <div class="footer">12 / 12</div>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    function fitMermaidDiagrams() {
+      document.querySelectorAll('.diagram').forEach((diagram) => {
+        const host = diagram.querySelector('.mermaid');
+        const svg = host ? host.querySelector('svg') : null;
+
+        if (!host || !svg) {
+          return;
+        }
+
+        const bounds = host.getBoundingClientRect();
+        const viewBox = svg.viewBox && svg.viewBox.baseVal;
+        const rawWidth = viewBox && viewBox.width ? viewBox.width : svg.getBBox().width;
+        const rawHeight = viewBox && viewBox.height ? viewBox.height : svg.getBBox().height;
+
+        if (!rawWidth || !rawHeight || !bounds.width || !bounds.height) {
+          return;
+        }
+
+        const scale = Math.min(bounds.width / rawWidth, bounds.height / rawHeight, 1);
+        svg.style.width = `${Math.floor(rawWidth * scale)}px`;
+        svg.style.height = `${Math.floor(rawHeight * scale)}px`;
+      });
+    }
+
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: 'base',
+      securityLevel: 'loose',
+      fontFamily: 'Aptos, Segoe UI, Arial, sans-serif',
+      themeVariables: {
+        primaryColor: '#112539',
+        primaryTextColor: '#eef4fb',
+        primaryBorderColor: '#4cc7ff',
+        lineColor: '#8ed7ff',
+        secondaryColor: '#173145',
+        tertiaryColor: '#0a1621',
+        background: '#0a1621',
+        mainBkg: '#112539',
+        clusterBkg: '#173145',
+        clusterBorder: '#7af0d1',
+        edgeLabelBackground: '#0a1621',
+        nodeBorder: '#7af0d1',
+        fontSize: '12px'
+      },
+      flowchart: {
+        htmlLabels: true,
+        curve: 'basis',
+        nodeSpacing: 18,
+        rankSpacing: 24,
+        padding: 8
+      }
+    });
+
+    window.addEventListener('load', async () => {
+      await mermaid.run({ querySelector: '.mermaid' });
+      fitMermaidDiagrams();
+      requestAnimationFrame(fitMermaidDiagrams);
+      setTimeout(fitMermaidDiagrams, 250);
+    });
+
+    window.addEventListener('resize', fitMermaidDiagrams);
+  </script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+trigger: none
+
+parameters:
+  - name: serviceConnection
+    type: string
+    default: dev-az-connection
+  - name: dockerHubConnection
+    type: string
+    default: dockerHubConnection
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  - template: templates/variables/vg-common.yml
+  - template: templates/variables/dev.yml
+
+stages:
+  - template: templates/stages/test.yml
+
+  - template: templates/stages/build-with-tag.yml
+    parameters:
+      imageName: $(imageName)
+      dockerfilePath: $(dockerfilePath)
+
+  - template: templates/stages/security-scan.yml
+    parameters:
+      imageName: $(imageName)
+      dockerHubConnection: ${{ parameters.dockerHubConnection }}
+
+  - template: templates/stages/push-acr-dev.yml
+    parameters:
+      imageName: $(imageName)
+      imageRepository: $(imageRepository)
+      acrName: $(acrName)
+      acrLoginServer: $(acrLoginServer)
+      environmentTag: $(environmentTag)
+      serviceConnection: ${{ parameters.serviceConnection }}
+
+  - template: templates/stages/deploy-webapp.yml
+    parameters:
+      imageRepository: $(imageRepository)
+      acrLoginServer: $(acrLoginServer)
+      webAppName: $(webAppName)
+      resourceGroupName: $(resourceGroupName)
+      dependsOn: PushACR
+      environmentName: dev
+      serviceConnection: ${{ parameters.serviceConnection }}
+      useResolvedTag: false

@@ -1,0 +1,57 @@
+trigger: none
+
+parameters:
+  - name: serviceConnection
+    type: string
+    default: dev-az-connection
+ 
+pool:
+  vmImage: ubuntu-latest
+ 
+variables:
+  - template: templates/variables/vg-common.yml
+  - template: templates/variables/prod.yml
+ 
+stages:
+  # Resolve the image tag from dev-latest (temporary for btest)
+  - template: templates/stages/resolve-image-tag.yml
+    parameters:
+      imageRepository: $(imageRepository)
+      acrName: $(acrName)
+      acrLoginServer: $(acrLoginServer)
+      sourceTag: dev-latest
+      # sourceTag: $(sourceEnvironmentTag)
+      serviceConnection: ${{ parameters.serviceConnection }}
+ 
+  # Add prod-latest tag to the image
+  - template: templates/stages/promote-image.yml
+    parameters:
+      imageRepository: $(imageRepository)
+      acrName: $(acrName)
+      acrLoginServer: $(acrLoginServer)
+      environmentTag: $(environmentTag)
+      dependsOn: ResolveTag
+      resolveStageName: ResolveTag
+      serviceConnection: ${{ parameters.serviceConnection }}
+ 
+  # Deploy to AKS
+  - template: templates/stages/deploy-helm.yml
+    parameters:
+      dependsOn:
+        - ResolveTag
+        - PromoteImage
+      resolveStageName: ResolveTag
+      helmChartPath: $(helmChartPath)
+      namespace: $(namespace)
+      releaseName: $(releaseName)
+      acrLoginServer: $(acrLoginServer)
+      imageRepository: $(imageRepository)
+      aksClusterName: $(AKS_CLUSTER_NAME)
+      aksResourceGroup: $(AKS_RESOURCE_GROUP)
+      serviceConnection: ${{ parameters.serviceConnection }}
+      backendClientId: $(BACKEND_WORKLOAD_IDENTITY_CLIENT_ID)
+      sqlServerFqdn: $(SQL_SERVER_FQDN)
+      sqlDatabaseName: $(SQL_DATABASE_NAME)
+      keyVaultUrl: $(KEY_VAULT_URL)
+      variableGroupName: 'prod-aks-config'
+ 

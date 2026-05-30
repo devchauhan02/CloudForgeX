@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AED Platform Interview Deck</title>
+  <style>
+    :root {
+      --bg: #08141f;
+      --panel: #102231;
+      --panel-soft: #163245;
+      --text: #f2f5f7;
+      --muted: #a7bcc8;
+      --accent: #57d6c3;
+      --accent-warm: #ffb15e;
+      --accent-red: #ff7b72;
+      --line: rgba(255, 255, 255, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(circle at top left, rgba(87, 214, 195, 0.16), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(255, 177, 94, 0.14), transparent 24%),
+        linear-gradient(180deg, #09131c 0%, #07111a 100%);
+      color: var(--text);
+      font-family: "Segoe UI", "Aptos", Arial, sans-serif;
+    }
+
+    body {
+      padding: 16px 0 48px;
+    }
+
+    .slide {
+      position: relative;
+      width: 13.333in;
+      height: 7.5in;
+      margin: 0 auto 20px;
+      padding: 0.65in 0.72in;
+      overflow: hidden;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01)),
+        linear-gradient(160deg, #0d1a25 0%, #0b2130 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 24px;
+      box-shadow: 0 18px 60px rgba(0, 0, 0, 0.35);
+      page-break-after: always;
+    }
+
+    .slide::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(115deg, rgba(87, 214, 195, 0.08), transparent 36%),
+        linear-gradient(300deg, rgba(255, 177, 94, 0.07), transparent 32%);
+      pointer-events: none;
+    }
+
+    .slide:last-child {
+      page-break-after: auto;
+    }
+
+    .eyebrow {
+      position: relative;
+      z-index: 1;
+      margin: 0 0 10px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    h1,
+    h2,
+    h3,
+    p,
+    ul,
+    ol,
+    table {
+      position: relative;
+      z-index: 1;
+      margin-top: 0;
+    }
+
+    h1 {
+      font-size: 38px;
+      line-height: 1.08;
+      margin-bottom: 16px;
+      max-width: 8.3in;
+    }
+
+    h2 {
+      font-size: 28px;
+      margin-bottom: 18px;
+    }
+
+    h3 {
+      font-size: 16px;
+      color: var(--accent-warm);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    p {
+      font-size: 18px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    ul,
+    ol {
+      margin: 0;
+      padding-left: 20px;
+      color: var(--text);
+      font-size: 18px;
+      line-height: 1.42;
+    }
+
+    li {
+      margin-bottom: 10px;
+    }
+
+    .grid-2 {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .grid-3 {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px 18px;
+      backdrop-filter: blur(8px);
+    }
+
+    .metric {
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .metric-label {
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .hero-band {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 26px;
+      margin-top: 26px;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(87, 214, 195, 0.3);
+      background: rgba(87, 214, 195, 0.09);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .intro-name {
+      font-size: 17px;
+      color: var(--text);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .intro-role {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .intro-tag {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 177, 94, 0.28);
+      background: rgba(255, 177, 94, 0.09);
+      color: var(--accent-warm);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .lead-note {
+      font-size: 20px;
+      line-height: 1.45;
+      color: var(--text);
+      max-width: 8.8in;
+    }
+
+    .toc-list {
+      columns: 2;
+      column-gap: 28px;
+      padding-left: 24px;
+    }
+
+    .toc-list li {
+      break-inside: avoid;
+      margin-bottom: 14px;
+    }
+
+    .diagram {
+      position: relative;
+      z-index: 1;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(4, 11, 16, 0.55);
+      padding: 12px;
+      height: 350px;
+      min-height: 350px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .diagram .mermaid {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .diagram svg {
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: 100%;
+    }
+
+    .caption {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .mini-note {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 10px;
+      line-height: 1.45;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    th,
+    td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--accent-warm);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .footer {
+      position: absolute;
+      right: 0.72in;
+      bottom: 0.48in;
+      z-index: 1;
+      color: rgba(255, 255, 255, 0.4);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .accent {
+      color: var(--accent);
+    }
+
+    .warn {
+      color: var(--accent-red);
+    }
+
+    @page {
+      size: 13.333in 7.5in;
+      margin: 0;
+    }
+
+    @media print {
+      body {
+        padding: 0;
+        background: transparent;
+      }
+
+      .slide {
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="slide">
+    <p class="eyebrow">Team Introduction</p>
+    <h1>AED Platform: Built and Presented by a Cross-Functional Team Across Application, Infrastructure, and Delivery</h1>
+    <p class="lead-note">
+      AED is a customer management platform that lets users create, validate, store, and retrieve customer records through a web application and Azure-hosted backend services.
+    </p>
+
+    <div class="hero-band">
+      <div class="card">
+        <h3>Team Members</h3>
+        <div class="grid-2">
+          <div>
+            <div class="intro-name">Devashish Chauhan</div>
+            <div class="intro-role">Presenter and project team member</div>
+           
+          </div>
+          <div>
+            <div class="intro-name">Shubham</div>
+            <div class="intro-role">Project team member</div>
+            
+          </div>
+          <div>
+            <div class="intro-name">Prashant</div>
+            <div class="intro-role">Project team member</div>
+          </div>
+        </div>
+
+        <div class="tag-row">
+          <span class="tag">Flask</span>
+          <span class="tag">Terraform 1.9.5</span>
+          <span class="tag">Azure DevOps</span>
+          <span class="tag">AKS</span>
+          <span class="tag">Azure SQL</span>
+          <span class="tag">Private Link</span>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="metric">3</div>
+          <div class="metric-label">Core team contributors across application, infrastructure, and deployment work</div>
+        </div>
+        <div class="card">
+          <div class="metric">1</div>
+          <div class="metric-label">Manager supporting coordination, delivery alignment, and project execution</div>
+        </div>
+        <div class="card">
+          <div class="metric">Mentors</div>
+          <div class="metric-label">Acknowledged for guidance across architecture, pipelines, and overall project direction</div>
+        </div>
+      </div>
+    </div>
+    <p class="mini-note" style="position: relative; z-index: 1; margin-top: 14px; max-width: 10.8in;">
+      We also acknowledge our mentors for their continued guidance throughout the project lifecycle, from design reviews to implementation support and delivery readiness.
+    </p>
+    <div class="footer">01 / 12</div>
+  </section>
+
+  <section class="slide">
+    <p class="eyebrow">Agenda</p>
+    <h2>Table of Contents</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Presentation Flow</h3>
+        <ol class="toc-list">
+          <li>Platform snapshot and environment strategy</li>
+          <li>Networking and private endpoint design</li>
+          <li>Backend-to-SQL traffic flow in production</li>
+          <li>Secret retrieval with Key Vault SDK</li>
+          <li>AKS workload identity and deployment contract</li>
+          <li>Infrastructure CI/CD pipeline</li>
+          <li>Application CI/CD pipeline</li>
+          <li>Dockerfile and containerization decisions</li>
+          <li>Quality and security controls</li>
+          <li>Monitoring and logging</li>
+          <li>Project summary and thank you</li>
+        </ol>
+      </div>
+      <div>
+        <div class="card">
+          <h3>Project Focus Areas</h3>
+          <ul>
+            <li>Environment-aware architecture across development, QA, and production.</li>
+            <li>Security-first networking with private endpoints, private DNS, and controlled identity access.</li>
+            <li>End-to-end delivery with Terraform, Azure DevOps pipelines, containers, and runtime validation.</li>
+          </ul>
+        </div>
+        <div class="card" style="margin-top: 16px;">
+          <h3>Presentation Goal</h3>
+          <p>
+            This presentation summarizes the AED platform as a complete Azure delivery project covering application design, infrastructure automation, secure networking, workload identity, CI/CD, and production readiness.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="footer">02 / 12</div>
+  </section>
+
+  <section class="slide">
+    <p class="eyebrow">Platform Snapshot</p>
+    <h2>Architecture Is Intentionally Different by Environment</h2>
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <h3>Design Rationale</h3>
+          <ul>
+            <li><span class="accent">Dev and qa</span> stay on App Service for faster iteration, lower operational overhead, and simpler debugging.</li>
+            <li><span class="accent">Prod</span> moves to AKS to support workload isolation, scaling, and more controlled runtime identity.</li>
+            <li>Shared ACR, Key Vault, and Terraform state reduce duplication while environment VNets remain isolated.</li>
+          </ul>
+        </div>
+        <div class="card" style="margin-top: 16px;">
+          <h3>Core Stack</h3>
+          <table>
+            <thead>
+              <tr><th>Layer</th><th>Implementation</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Frontend</td><td>Flask + Jinja2 templates, containerized</td></tr>
+              <tr><td>Backend</td><td>Flask REST API with PyODBC and Azure SQL</td></tr>
+              <tr><td>Infra</td><td>Terraform modules with Azure DevOps pipelines</td></tr>
+              <tr><td>Secrets</td><td>Azure Key Vault, Workload Identity in prod</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="diagram">
+        <div class="mermaid">
+graph TB
+    subgraph Shared["Shared Azure Services"]
+        ACR["Azure Container Registry"]
+        KV["Azure Key Vault"]
+        STATE["Terraform State Storage"]
+    end
+
+    subgraph DevQA["Dev / QA"]
+        FEAPP["Frontend App Service"]
+        BEAPP["Backend App Service"]
+        SQL1["Azure SQL via Private Endpoint"]
+    end
+
+    subgraph Prod["Production"]
+        INGRESS["Public Entry to Frontend"]
+        AKS["AKS Cluster"]
+        SQL2["Azure SQL via Private Endpoint"]
+    end
+
+    ACR --> FEAPP
+    ACR --> BEAPP
+    ACR --> AKS
+    KV --> FEAPP
+    KV --> BEAPP
+    KV --> AKS
+    FEAPP --> BEAPP --> SQL1
+    INGRESS --> AKS --> SQL2
+        </div>
+        <p class="caption">Shared services are centralized; runtime topology changes by environment maturity.</p>
+      </div>
+    </div>
+    <div class="footer">03 / 12</div>
+  </section>
+
+  <section class="slide">
+    <p class="eyebrow">Networking</p>
+    <h2>Private Endpoint Subnet Keeps Data Traffic Off the Public Internet</h2>
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <h3>Why the Dedicated Subnet Matters</h3>
+          <ul>
+            <li>Each private endpoint consumes a subnet IP, so capacity planning is explicit.</li>
+            <li>NSGs can be scoped tightly around endpoint traffic instead of mixing it with compute nodes.</li>
+            <li>Private DNS zones make the standard Azure SQL hostname resolve to a private IP inside the VNet.</li>
+            <li>It is easier to explain and audit data exfiltration controls during security reviews.</li>
+          </ul>
+        </div>
+        <div class="card" style="margin-top: 16px;">
+          <h3>Prod-Specific Repo Details</h3>
+          <ul>
+            <li>VNet range: <span class="accent">10.30.0.0/16</span></li>
+            <li>AKS node subnet: <span class="accent">10.30.2.0/24</span></li>
+            <li>Private endpoints subnet: <span class="accent">10.30.4.0/24</span></li>
+            <li>AKS uses Azure CNI Overlay, so pod IPs come from the overlay CIDR, not the VNet subnet.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="diagram">
+        <div class="mermaid">
+        flowchart TD
+          USER["User"] --> FE["Frontend"]
+          FE --> BE["Backend"]
+          BE --> PE["SQL Endpoint"]
+          PE --> SQL["Azure SQL"]
+        </div>
+        <p class="caption">Backend traffic stays private and reaches Azure SQL through the VNet endpoint path.</p>
+      </div>
+    </div>
+    <p class="mini-note">
+      Azure SQL remains private because the service hostname resolves to a private endpoint IP inside the production VNet.
+    </p>
+    <div class="footer">04 / 12</div>
+  </section>
+
+  <section class="slide">
+    <p class="eyebrow">Networking Deep Dive</p>
+    <h2>Step-by-Step Flow From Backend to SQL Through Private Link</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Connection Path</h3>
+        <ol>
+          <li>Backend workload opens a connection to the normal SQL hostname.</li>
+          <li>CoreDNS forwards resolution to Azure DNS, which checks the linked private DNS zone.</li>
+          <li>The hostname resolves to <span class="accent">10.30.4.x</span>, the private endpoint IP inside the VNet.</li>
+          <li>Traffic stays on the Azure backbone, terminates on the private endpoint NIC, and reaches Azure SQL without public exposure.</li>
+        </ol>
+      </div>
+      <div>
+        <div class="card">
+          <h3>Security Controls</h3>
+          <ul>
+            <li>Default-deny NSG design on subnets</li>
+            <li>No public network access on SQL</li>
+            <li>Private DNS zone link required for resolution</li>
+            <li>Key Vault and SQL can both live behind private endpoints</li>
+          </ul>
+        </div>
+        <div class="card" style="margin-top: 16px;">
+          <h3>Operational Meaning</h3>
+          <p>
+            A private endpoint is not just a tunnel. It is a NIC inside your subnet that binds private IP-based access to an Azure PaaS service. That is why a dedicated private endpoint subnet makes sense operationally.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="footer">05 / 12</div>
+  </section>
+
+  <section class="slide">
+    <p class="eyebrow">Secrets and Identity</p>
+    <h2>Backend Secrets Are Retrieved Directly From Key Vault via Azure SDK</h2>
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <h3>What the Code Is Doing</h3>
+          <ul>
+            <li>Backend code uses <span class="accent">DefaultAzureCredential()</span> and <span class="accent">SecretClient</span> directly.</li>
+            <li>At runtime, the pod acquires an Azure AD token and fetches secrets from Key Vault through the SDK.</li>
+            <li>This means no secret values need to be mounted into the pod filesystem.</li>
+            <li>It also avoids pushing secrets into Helm values, ConfigMaps, or Kubernetes Secrets.</li>
+          </ul>
+        </div>
+        <div class="card" style="margin-top: 16px;">
+          <h3>Design Choice</h3>
+          <p>
+            CSI Driver is a valid pattern, but it is not mandatory for this architecture. With SDK-based retrieval, the application talks to Key Vault directly and keeps secret handling inside the identity boundary.
+          </p>
+        </div>
+      </div>
+      <div class="diagram">
+        <div class="mermaid">
+        flowchart TD
+          POD["Backend Pod"] --> WI["Workload Identity"]
+          WI --> KV["Azure Key Vault"]
+          KV --> SQL["Azure SQL Connection"]
+        </div>
+        <p class="caption">The pod never needs embedded credentials if identity and Key Vault access are configured correctly.</p>
+      </div>
+    </div>
+    <div class="footer">06 / 12</div>
+  </section>
+
+  <section class="slide">
+    <p class="eyebrow">Workload Identity</p>
+    <h2>Terraform Outputs Feed Workload Identity Configuration Cleanly</h2>
+    <div class="grid-2">
+      <div class="diagram">
+        <div class="mermaid">
+        flowchart TD
+          TF["Terraform Outputs"] --> ADO["Azure DevOps Variables"]
+          ADO --> HELM["Helm + ServiceAccount"]
+          HELM --> POD["Backend Pod"]
+          POD --> KV["Key Vault Access"]
+        </div>
+        <p class="caption">Good separation: infra creates identities and outputs references, app deployment injects only non-secret identifiers.</p>
+      </div>
+      <div>
+        <div class="card">
+          <h3>Why User Assigned Identity</h3>
+          <ul>
+            <li>Lifecycle is independent from the AKS cluster, so identity survives cluster recreation.</li>
+            <li>Permissions can be isolated per workload and per environment.</li>
+            <li>It aligns with the modern AKS Workload Identity model and federated credentials.</li>
+          </ul>
+        </div>
+        <div class="card" style="margin-top: 16px;">
+          <h3>Critical Implementation Detail</h3>
+          <p>
+            The federated identity subject must match the Kubernetes identity exactly: namespace plus service account name. The <span class="accent">client_id</span> is not a secret, so it can safely flow through pipeline variables and Helm annotations while Azure AD still enforces the real trust check.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="footer">07 / 12</div>
+  </section>
+
+  <section class="slide">
+    <p class="eyebrow">Infrastructure CI/CD</p>
+    <h2>Infrastructure Pipeline Validates Everything Before Apply</h2>
+    <div class="grid-2">
+      <div class="diagram">
+        <div class="mermaid">
+flowchart LR
+  T["feature/infra push"] --> P["PreChecks"] --> S["SecurityScan"] --> I["Init + Validate"] --> PL["Plan"] --> TT["Terratest"] --> AP["Apply\ndisabled"]
+  S -.-> C1["Checkov"]
+  S -.-> C2["Tfsec"]
+  PL -.-> A["Publish tfplan"]
+        </div>
+        <p class="caption">The sequence blocks risky changes early and keeps actual deployment as a controlled step.</p>
+      </div>
+      <div>
+        <div class="card">
+          <h3>Why Re-Run init in Multiple Stages?</h3>
+          <ul>
+            <li>Each Azure DevOps job runs on a fresh agent workspace.</li>
+            <li>The <span class="warn">.terraform</span> directory contains metadata that is not reliable as a normal artifact across stages.</li>
+            <li>Artifact restore paths do not fully preserve how Terraform expects local metadata and lock references to line up.</li>
+            <li>The stable pattern is to rerun <span class="accent">terraform init</span> per stage, or use <span class="accent">Cache@2</span> if optimization is necessary.</li>
+          </ul>
+        </div>
+        <div class="card" style="margin-top: 16px;">
+          <h3>Design Rationale</h3>
+          <p>
+            Repeating init keeps Terraform execution deterministic on ephemeral build agents, while moving the <span class="warn">.terraform</span> directory between stages is fragile and harder to support reliably.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="footer">08 / 12</div>
+  </section>
+
+  <section class="slide">
+    <p class="eyebrow">Application CI/CD</p>
+    <h2>Application Pipeline Tests, Scans, Pushes, and Deploys Cleanly</h2>
+    <div class="grid-2">
+      <div class="diagram">
+        <div class="mermaid">
+flowchart LR
+  A["app-ci push"] --> T["Tests"] --> B["Build image.tar"] --> S["Security Scan"] --> P["Push to ACR"] --> D["Deploy + Health Check"]
+  S -.-> TR["Trivy"]
+  S -.-> DS["Docker Scout"]
+        </div>
+        <p class="caption">The clean image is scanned before push, so the registry receives a vetted artifact.</p>
+      </div>
+      <div>
+        <div class="card">
+          <h3>Why This Flow Works</h3>
+          <ul>
+            <li>Unit tests and coverage reports fail fast before image promotion.</li>
+            <li>Image tar artifact allows scanning and push stages to work from the same built output.</li>
+            <li>Trivy gates on critical vulnerabilities; Docker Scout adds broader advisory context.</li>
+            <li>The final deploy stage updates runtime configuration and performs a health check.</li>
+          </ul>
+        </div>
+        <div class="card" style="margin-top: 16px;">
+          <h3>Setup Dependency</h3>
+          <p>
+            Docker Scout requires a Docker Hub service connection in Azure DevOps. That is a small but important operational prerequisite for local-image scanning.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="footer">09 / 12</div>
+  </section>
+
+  <section class="slide">
+    <p class="eyebrow">Containerization</p>
+    <h2>Dockerfiles Were Designed for Smaller, Safer Runtime Images</h2>
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <h3>Backend Image Decisions</h3>
+          <ul>
+            <li>Multi-stage build keeps compiler tooling in the builder image only.</li>
+            <li><span class="accent">pip wheel</span> prepares dependencies up front so runtime installation can happen from local wheels.</li>
+            <li>Microsoft ODBC Driver 18 runtime libraries are included without shipping the full build toolchain.</li>
+            <li>Container runs as non-root user <span class="accent">uid 1001</span>.</li>
+            <li>Gunicorn worker count stays configurable via environment variable at deployment time.</li>
+            <li>A health check supports orchestrator-level pod and container monitoring.</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <h3>Frontend Image Decisions</h3>
+          <ul>
+            <li>Same multi-stage pattern, but without the MSSQL runtime dependency.</li>
+            <li>Only production-relevant files are copied: app code, templates, and static assets.</li>
+            <li>No tests, local configs, or development-only content enter the image.</li>
+          </ul>
+        </div>
+        <div class="card" style="margin-top: 16px;">
+          <h3>.dockerignore Value</h3>
+          <p>
+            Excluding <span class="accent">.venv</span>, <span class="accent">__pycache__</span>, <span class="accent">.env</span>, and IDE folders keeps build context smaller, speeds up image creation, and reduces accidental secret leakage risk.
+          </p>
+          <p>
+            The same Docker design also separates build-time and runtime concerns to reduce attack surface and keep deployment-time tuning flexible.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="footer">10 / 12</div>
+  </section>
+
+  <section class="slide">
+    <p class="eyebrow">Quality and Security</p>
+    <h2>Controls Exist at Code, Image, Infrastructure, and Runtime Layers</h2>
+    <div class="grid-3">
+      <div class="card">
+        <h3>Application Quality</h3>
+        <ul>
+          <li>26 backend tests documented in the repo</li>
+          <li>Coverage integrated into CI</li>
+          <li>Validation and CRUD paths explicitly tested</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Infrastructure Security</h3>
+        <ul>
+          <li>Checkov and tfsec in the infra pipeline</li>
+          <li>Private endpoints for SQL and Key Vault</li>
+          <li>Isolated VNets per environment</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Runtime Security</h3>
+        <ul>
+          <li>Workload identity in prod AKS</li>
+          <li>No public SQL access</li>
+          <li>ACR-based image promotion with scanning before push</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer">11 / 13</div>
+  </section>
+
+  <section class="slide">
+    <p class="eyebrow">Monitoring and Logging</p>
+    <h2>Observability Changes by Environment and Becomes Full Stack in Production</h2>
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <h3>Environment Coverage</h3>
+          <table>
+            <thead>
+              <tr><th>Environment</th><th>Monitoring</th><th>Retention</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Dev</td><td>App Insights 50%, no Container Insights</td><td>30 days</td></tr>
+              <tr><td>QA</td><td>App Insights 50%, no Container Insights</td><td>30 days</td></tr>
+              <tr><td>Prod</td><td>Log Analytics, App Insights 100%, Container Insights, workbook</td><td>90 days</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card" style="margin-top: 16px;">
+          <h3>Production Monitoring Stack</h3>
+          <ul>
+            <li>Azure Monitor is the main observability platform.</li>
+            <li>Log Analytics acts as the central log sink.</li>
+            <li>Application Insights captures request telemetry, exceptions, and dependencies.</li>
+            <li>Container Insights is enabled on AKS for pod and node visibility.</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <h3>Logging Sources Sent to Log Analytics</h3>
+          <ul>
+            <li>AKS diagnostic settings include kube-apiserver, controller manager, scheduler, audit, guard, and autoscaler logs.</li>
+            <li>SQL diagnostic settings send server metrics for platform visibility.</li>
+            <li>Key Vault diagnostic settings send audit events and metrics.</li>
+            <li>Prod also enables a workbook and broader alerting across AKS, SQL, Key Vault, ACR, and application services.</li>
+          </ul>
+        </div>
+        <div class="card" style="margin-top: 16px;">
+          <h3>Why It Matters</h3>
+          <p>
+            Dev and QA keep observability lightweight for iteration, while prod adds deeper telemetry and centralized logging so operational issues can be detected and investigated quickly.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="footer">12 / 13</div>
+  </section>
+
+  <section class="slide">
+    <p class="eyebrow">Close</p>
+    <h2>Thank You</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Project Summary</h3>
+        <ol>
+          <li>Environment design stays pragmatic in lower stages and becomes more controlled in production.</li>
+          <li>Networking, secret access, and identity are built into the platform rather than added later.</li>
+          <li>Infrastructure and application pipelines are separated to preserve clean validation and deployment boundaries.</li>
+        </ol>
+      </div>
+      <div>
+        <div class="card">
+          <h3>Key Themes</h3>
+          <ul>
+            <li>Azure-native architecture with environment-aware compute choices</li>
+            <li>Private networking and workload identity for secure access to platform services</li>
+            <li>Automated CI/CD with validation, scanning, artifact flow, and deployment controls</li>
+          </ul>
+        </div>
+        <div class="card" style="margin-top: 16px;">
+          <h3>Acknowledgement</h3>
+          <p>
+            Thank you for reviewing the AED platform presentation. We also acknowledge the support of our manager and mentors who contributed guidance throughout the project.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="footer">13 / 13</div>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    function fitMermaidDiagrams() {
+      document.querySelectorAll('.diagram').forEach((diagram) => {
+        const host = diagram.querySelector('.mermaid');
+        const svg = host ? host.querySelector('svg') : null;
+
+        if (!host || !svg) {
+          return;
+        }
+
+        const bounds = host.getBoundingClientRect();
+        const viewBox = svg.viewBox && svg.viewBox.baseVal;
+        const rawWidth = viewBox && viewBox.width ? viewBox.width : svg.getBBox().width;
+        const rawHeight = viewBox && viewBox.height ? viewBox.height : svg.getBBox().height;
+
+        if (!rawWidth || !rawHeight || !bounds.width || !bounds.height) {
+          return;
+        }
+
+        const scale = Math.min(bounds.width / rawWidth, bounds.height / rawHeight, 1);
+        svg.style.width = `${Math.floor(rawWidth * scale)}px`;
+        svg.style.height = `${Math.floor(rawHeight * scale)}px`;
+      });
+    }
+
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: 'base',
+      securityLevel: 'loose',
+      fontFamily: 'Segoe UI, Arial, sans-serif',
+      themeVariables: {
+        primaryColor: '#102231',
+        primaryTextColor: '#f2f5f7',
+        primaryBorderColor: '#57d6c3',
+        lineColor: '#95c9c7',
+        secondaryColor: '#163245',
+        tertiaryColor: '#0a1924',
+        background: '#0d1a25',
+        mainBkg: '#102231',
+        clusterBkg: '#11283a',
+        clusterBorder: '#57d6c3',
+        edgeLabelBackground: '#102231',
+        nodeBorder: '#8fe2d5',
+        fontSize: '12px'
+      },
+      flowchart: {
+        htmlLabels: true,
+        curve: 'basis',
+        nodeSpacing: 18,
+        rankSpacing: 24,
+        padding: 8
+      }
+    });
+
+    window.addEventListener('load', async () => {
+      await mermaid.run({ querySelector: '.mermaid' });
+      fitMermaidDiagrams();
+      requestAnimationFrame(fitMermaidDiagrams);
+      setTimeout(fitMermaidDiagrams, 250);
+    });
+
+    window.addEventListener('resize', fitMermaidDiagrams);
+  </script>
+</body>
+</html>
